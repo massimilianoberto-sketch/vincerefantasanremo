@@ -42,7 +42,7 @@
       '<button type="button" class="cb-x" aria-label="Close and use only necessary cookies">&times;</button>' +
       '<h3>This website uses cookies</h3>' +
       '<p>I use Google Analytics cookies to understand how the site is used. ' +
-      'Closing this banner with the X keeps only the necessary cookies.</p>' +
+      'Closing this banner with the X keeps only the necessary cookies. <a href="/privacy/" style="color:#ffc700">Privacy policy</a></p>' +
       '<div class="cb-btns"><button type="button" class="cb-cust">Customize</button>' +
       '<button type="button" class="cb-yes">Accept all</button></div>';
     b.querySelector('.cb-x').onclick = function () { choose('denied'); };
@@ -91,6 +91,11 @@
       r.className = 'cb-reopen';
       r.textContent = 'Cookie preferences';
       r.onclick = show;
+      var pl = document.createElement('a');
+      pl.href = '/privacy/';
+      pl.textContent = 'Privacy policy';
+      pl.style.cssText = 'color:inherit;opacity:.8';
+      f.appendChild(pl);
       f.appendChild(r);
     }
     if (!read()) show();
