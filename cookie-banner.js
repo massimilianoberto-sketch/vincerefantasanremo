@@ -1,27 +1,73 @@
 (function () {
   var KEY = 'cookie_consent';
   var css = '' +
-    '#cb{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:720px;margin:0 auto;' +
-    'background:#0b0b0c;color:#f5f3ee;border:1px solid #ffc700;border-radius:14px;padding:16px 18px;' +
-    'display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 30px rgba(0,0,0,.5);' +
-    'font:13px/1.5 "JetBrains Mono",monospace}' +
-    '#cb p{margin:0;flex:1 1 280px}' +
-    '#cb .cb-btns{display:flex;gap:8px;flex:0 0 auto}' +
-    '#cb button{font:600 13px "JetBrains Mono",monospace;padding:10px 16px;border-radius:999px;cursor:pointer;' +
-    'border:1px solid #ffc700;background:transparent;color:#ffc700}' +
-    '#cb button.cb-yes{background:#ffc700;color:#0b0b0c}' +
+    '#cb{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:560px;margin:0 auto;' +
+    'background:#0b0b0c;color:#f5f3ee;border:1px solid #ffc700;border-radius:14px;padding:18px;' +
+    'box-shadow:0 8px 30px rgba(0,0,0,.5);font:13px/1.5 "JetBrains Mono",monospace;max-height:85vh;overflow:auto}' +
+    '#cb h3{margin:0 0 8px;font:600 14px "JetBrains Mono",monospace;color:#ffc700;padding-right:32px}' +
+    '#cb p{margin:0 0 14px}' +
+    '#cb .cb-x{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;border:0;background:none;' +
+    'color:#f5f3ee;font-size:22px;line-height:1;cursor:pointer}' +
+    '#cb .cb-btns{display:flex;gap:8px;flex-wrap:wrap}' +
+    '#cb .cb-btns button{flex:1 1 120px;font:600 13px "JetBrains Mono",monospace;padding:11px 14px;border-radius:999px;' +
+    'cursor:pointer;border:1px solid #ffc700;background:transparent;color:#ffc700}' +
+    '#cb .cb-btns button.cb-yes{background:#ffc700;color:#0b0b0c}' +
+    '#cb .cb-row{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid #2a2a2c}' +
+    '#cb .cb-row b{display:block;margin-bottom:2px}' +
+    '#cb .cb-row span{color:#948f88}' +
+    '#cb .cb-tg{flex:0 0 auto;position:relative;width:44px;height:24px;margin-top:2px}' +
+    '#cb .cb-tg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}' +
+    '#cb .cb-tg i{position:absolute;inset:0;border-radius:999px;background:#3a3a3c;transition:background .15s}' +
+    '#cb .cb-tg i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#f5f3ee;transition:transform .15s}' +
+    '#cb .cb-tg input:checked+i{background:#ffc700}' +
+    '#cb .cb-tg input:checked+i:after{transform:translateX(20px);background:#0b0b0c}' +
+    '#cb .cb-tg.cb-lock{opacity:.5}' +
     '.cb-reopen{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;opacity:.8}';
 
   function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
   function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
 
-  function apply(v) {
+  function choose(v) {
+    save(v);
     if (typeof gtag === 'function') {
       gtag('consent', 'update', { analytics_storage: v === 'granted' ? 'granted' : 'denied' });
     }
+    hide();
   }
 
   function hide() { var b = document.getElementById('cb'); if (b) b.remove(); }
+
+  function layer1(b) {
+    b.innerHTML =
+      '<button type="button" class="cb-x" aria-label="Close and use only necessary cookies">&times;</button>' +
+      '<h3>This website uses cookies</h3>' +
+      '<p>I use Google Analytics cookies to understand how the site is used. ' +
+      'Closing this banner with the X keeps only the necessary cookies.</p>' +
+      '<div class="cb-btns"><button type="button" class="cb-cust">Customize</button>' +
+      '<button type="button" class="cb-yes">Accept all</button></div>';
+    b.querySelector('.cb-x').onclick = function () { choose('denied'); };
+    b.querySelector('.cb-yes').onclick = function () { choose('granted'); };
+    b.querySelector('.cb-cust').onclick = function () { layer2(b); };
+  }
+
+  function layer2(b) {
+    b.innerHTML =
+      '<button type="button" class="cb-x" aria-label="Close and use only necessary cookies">&times;</button>' +
+      '<h3>Customize cookies</h3>' +
+      '<div class="cb-row"><div><b>Necessary</b><span>Needed for the site to work. They do not track you. Always on.</span></div>' +
+      '<label class="cb-tg cb-lock"><input type="checkbox" checked disabled><i></i></label></div>' +
+      '<div class="cb-row"><div><b>Analytics</b><span>Google Analytics. Counts visits, pages and devices so I can see what works. Off unless you turn it on.</span></div>' +
+      '<label class="cb-tg"><input type="checkbox" class="cb-an" aria-label="Analytics"><i></i></label></div>' +
+      '<div class="cb-btns" style="margin-top:6px"><button type="button" class="cb-no">Reject all</button>' +
+      '<button type="button" class="cb-save">Save choice</button>' +
+      '<button type="button" class="cb-yes">Accept all</button></div>';
+    b.querySelector('.cb-x').onclick = function () { choose('denied'); };
+    b.querySelector('.cb-no').onclick = function () { choose('denied'); };
+    b.querySelector('.cb-yes').onclick = function () { choose('granted'); };
+    b.querySelector('.cb-save').onclick = function () {
+      choose(b.querySelector('.cb-an').checked ? 'granted' : 'denied');
+    };
+  }
 
   function show() {
     if (document.getElementById('cb')) return;
@@ -29,11 +75,7 @@
     b.id = 'cb';
     b.setAttribute('role', 'dialog');
     b.setAttribute('aria-label', 'Cookie preferences');
-    b.innerHTML = '<p>I use Google Analytics cookies to understand how the site is used. Only if you accept.</p>' +
-      '<div class="cb-btns"><button type="button" class="cb-no">Reject</button>' +
-      '<button type="button" class="cb-yes">Accept</button></div>';
-    b.querySelector('.cb-yes').onclick = function () { save('granted'); apply('granted'); hide(); };
-    b.querySelector('.cb-no').onclick = function () { save('denied'); apply('denied'); hide(); };
+    layer1(b);
     document.body.appendChild(b);
   }
 
