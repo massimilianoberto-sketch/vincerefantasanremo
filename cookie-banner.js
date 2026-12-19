@@ -28,10 +28,10 @@
     var b = document.createElement('div');
     b.id = 'cb';
     b.setAttribute('role', 'dialog');
-    b.setAttribute('aria-label', 'Preferenze cookie');
-    b.innerHTML = '<p>Uso i cookie di Google Analytics per capire come viene usato il sito. Solo se accetti.</p>' +
-      '<div class="cb-btns"><button type="button" class="cb-no">Rifiuto</button>' +
-      '<button type="button" class="cb-yes">Accetto</button></div>';
+    b.setAttribute('aria-label', 'Cookie preferences');
+    b.innerHTML = '<p>I use Google Analytics cookies to understand how the site is used. Only if you accept.</p>' +
+      '<div class="cb-btns"><button type="button" class="cb-no">Reject</button>' +
+      '<button type="button" class="cb-yes">Accept</button></div>';
     b.querySelector('.cb-yes').onclick = function () { save('granted'); apply('granted'); hide(); };
     b.querySelector('.cb-no').onclick = function () { save('denied'); apply('denied'); hide(); };
     document.body.appendChild(b);
@@ -47,7 +47,7 @@
       var r = document.createElement('button');
       r.type = 'button';
       r.className = 'cb-reopen';
-      r.textContent = 'Preferenze cookie';
+      r.textContent = 'Cookie preferences';
       r.onclick = show;
       f.appendChild(r);
     }
