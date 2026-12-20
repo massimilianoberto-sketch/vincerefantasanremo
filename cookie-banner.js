@@ -11,7 +11,9 @@
     '#cb .cb-btns{display:flex;gap:8px;flex-wrap:wrap}' +
     '#cb .cb-btns button{flex:1 1 120px;font:600 13px "JetBrains Mono",monospace;padding:11px 14px;border-radius:999px;' +
     'cursor:pointer;border:1px solid #ffc700;background:transparent;color:#ffc700}' +
-    '#cb .cb-btns button.cb-yes{background:#ffc700;color:#0b0b0c}' +
+    '#cb .cb-btns button.cb-fill{background:#ffc700;color:#0b0b0c}' +
+    '#cb .cb-link{display:block;margin:12px auto 0;background:none;border:0;color:#ffc700;font:600 13px "JetBrains Mono",monospace;text-decoration:underline;cursor:pointer;padding:6px}' +
+    '#cb .cb-back{position:absolute;top:10px;left:10px;width:32px;height:32px;padding:0;border:0;background:none;color:#f5f3ee;font-size:20px;cursor:pointer}' +
     '#cb .cb-row{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid #2a2a2c}' +
     '#cb .cb-row b{display:block;margin-bottom:2px}' +
     '#cb .cb-row span{color:#948f88}' +
@@ -43,26 +45,28 @@
       '<h3>This website uses cookies</h3>' +
       '<p>I use Google Analytics cookies to understand how the site is used. ' +
       'Closing this banner with the X keeps only the necessary cookies. <a href="/privacy/" style="color:#ffc700">Privacy policy</a></p>' +
-      '<div class="cb-btns"><button type="button" class="cb-cust">Customize</button>' +
-      '<button type="button" class="cb-yes">Accept all</button></div>';
+      '<div class="cb-btns"><button type="button" class="cb-yes cb-fill">Accept</button>' +
+      '<button type="button" class="cb-no cb-fill">Reject</button></div>' +
+      '<button type="button" class="cb-link cb-manage">Manage options</button>';
     b.querySelector('.cb-x').onclick = function () { choose('denied'); };
     b.querySelector('.cb-yes').onclick = function () { choose('granted'); };
-    b.querySelector('.cb-cust').onclick = function () { layer2(b); };
+    b.querySelector('.cb-no').onclick = function () { choose('denied'); };
+    b.querySelector('.cb-manage').onclick = function () { layer2(b); };
   }
 
   function layer2(b) {
     b.innerHTML =
+      '<button type="button" class="cb-back" aria-label="Back">&larr;</button>' +
       '<button type="button" class="cb-x" aria-label="Close and use only necessary cookies">&times;</button>' +
-      '<h3>Customize cookies</h3>' +
+      '<h3 style="text-align:center">Manage your choices</h3>' +
       '<div class="cb-row"><div><b>Necessary</b><span>Needed for the site to work. They do not track you. Always on.</span></div>' +
       '<label class="cb-tg cb-lock"><input type="checkbox" checked disabled><i></i></label></div>' +
       '<div class="cb-row"><div><b>Analytics</b><span>Google Analytics. Counts visits, pages and devices so I can see what works. Off unless you turn it on.</span></div>' +
       '<label class="cb-tg"><input type="checkbox" class="cb-an" aria-label="Analytics"><i></i></label></div>' +
-      '<div class="cb-btns" style="margin-top:6px"><button type="button" class="cb-no">Reject all</button>' +
-      '<button type="button" class="cb-save">Save choice</button>' +
-      '<button type="button" class="cb-yes">Accept all</button></div>';
+      '<div class="cb-btns" style="margin-top:6px"><button type="button" class="cb-save cb-fill">Confirm choices</button>' +
+      '<button type="button" class="cb-yes cb-fill">Accept all</button></div>';
+    b.querySelector('.cb-back').onclick = function () { layer1(b); };
     b.querySelector('.cb-x').onclick = function () { choose('denied'); };
-    b.querySelector('.cb-no').onclick = function () { choose('denied'); };
     b.querySelector('.cb-yes').onclick = function () { choose('granted'); };
     b.querySelector('.cb-save').onclick = function () {
       choose(b.querySelector('.cb-an').checked ? 'granted' : 'denied');
